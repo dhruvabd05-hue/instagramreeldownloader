@@ -91,10 +91,17 @@ def profile_picture_from_public_page(username):
         "Cache-Control": "no-cache",
     }
     response = requests.get(url, headers=headers, timeout=(4, 9), allow_redirects=True)
+    # Instagram sometimes returns 404 for automated/server-side requests even
+    # when a public profile exists. Do not mislabel that response as a confirmed
+    # missing account; report it as an unavailable lookup instead.
     if response.status_code == 404:
-        raise LookupError("This Instagram profile was not found.")
+        raise PermissionError(
+            "Instagram did not make this profile available to the server. "
+            "The username may be incorrect, or Instagram may be restricting automated requests. "
+            "Try the public profile URL again later."
+        )
     if response.status_code in (401, 403, 429):
-        raise PermissionError("Instagram temporarily blocked this public profile lookup. Please try again later.")
+        raise PermissionError("Instagram temporarily restricted this profile lookup. Please try again later.")
     response.raise_for_status()
 
     final_host = (urlparse(response.url).hostname or "").lower()
@@ -124,8 +131,8 @@ def profile_picture_from_public_page(username):
             return candidate
 
     raise LookupError(
-        "Instagram did not expose a public profile picture for this account. "
-        "The profile may be unavailable or Instagram may require a fresh request."
+        "Instagram did not expose a public profile picture to the server. "
+        "The account may be private, unavailable, or Instagram may be restricting automated requests."
     )
 
 
