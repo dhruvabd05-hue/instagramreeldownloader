@@ -1,31 +1,58 @@
-# Instagram Reel Extractor API (Vercel)
+# Instagram Media Extractor API (Vercel)
 
-Extracts a video URL from a publicly accessible Instagram Reel.
+This project now supports extracting media URLs from public Instagram content that the API can access.
+
+## Supported media types
+
+| Type | URL format | Result |
+|---|---|---|
+| Reels | `https://www.instagram.com/reel/SHORTCODE/` | Video URL and thumbnail |
+| Posts | `https://www.instagram.com/p/SHORTCODE/` | Image or video URL |
+| Carousel posts | `https://www.instagram.com/p/SHORTCODE/` | Every image/video item, separately |
+| IGTV | `https://www.instagram.com/tv/SHORTCODE/` | Video URL and thumbnail |
+| Profile picture | `https://www.instagram.com/USERNAME/` | Profile picture URL |
+
+Stories and Highlights have been removed and are not supported.
 
 ## Deploy
 
 1. Upload the ZIP contents to a GitHub repository.
-2. Import the repository into Vercel and deploy with default settings.
-3. Your API endpoint will be:
+2. Import the repository into Vercel and deploy.
+3. Use the general endpoint:
+
+`https://YOUR-PROJECT.vercel.app/api/extract?url=INSTAGRAM_URL`
+
+The old endpoint remains available for compatibility:
 
 `https://YOUR-PROJECT.vercel.app/api/reel?url=INSTAGRAM_REEL_URL`
 
-## Extract URL
+Both endpoints now use the same extractor.
 
-`GET /api/reel?url=https://www.instagram.com/reel/SHORTCODE/`
+## Extract media URLs
 
-Returns JSON containing `video_url` and `download_endpoint`.
+`GET /api/extract?url=https://www.instagram.com/reel/SHORTCODE/`
 
-## Download redirect
+The JSON response includes `media_type`, `caption`, `hashtags`, `items`, `count`, and download endpoints. Each item contains a `media_type`, `url`, and (when available) `thumbnail_url`.
 
-`GET /api/reel?url=https://www.instagram.com/reel/SHORTCODE/&download=1`
+For carousel posts, `items` contains every carousel item. Each item gets its own download endpoint.
 
-Returns HTTP 302 redirecting to Instagram's temporary media URL.
+## Download / redirect
 
-## Limitations
+First item:
+
+`GET /api/extract?url=INSTAGRAM_URL&download=1`
+
+Specific carousel item (1-based index):
+
+`GET /api/extract?url=INSTAGRAM_URL&download=1&item=2`
+
+The API responds with HTTP 302 to Instagram's temporary media URL.
+
+## Limitations and responsible use
 
 - Publicly accessible content only; no private-account bypass.
+- Stories and Highlights are not supported by this project.
 - Instagram may rate-limit or block cloud/serverless IP addresses.
 - Instagram can change its systems, so extraction is not guaranteed.
-- The media CDN URL may expire; request a fresh one when needed.
-- Use only content you own or have permission to download, and respect creator rights and Instagram's terms.
+- Media CDN URLs may expire; request a fresh extraction when a URL expires.
+- Use only media you own or have permission to download. Respect creator rights and Instagram's terms.
