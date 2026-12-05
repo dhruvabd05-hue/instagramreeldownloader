@@ -52,7 +52,7 @@ The API responds with HTTP 302 to Instagram's temporary media URL.
 
 - Publicly accessible content only; no private-account bypass.
 - Stories and Highlights are not supported by this project.
-- Instagram may rate-limit or block cloud/serverless IP addresses.
+- Instagram may rate-limit or block cloud/serverless IP addresses. The DP route first tries Instaloader, then falls back to public profile-page metadata; both can still be blocked by Instagram.
 - Instagram can change its systems, so extraction is not guaranteed.
 - Media CDN URLs may expire; request a fresh extraction when a URL expires.
 - Use only media you own or have permission to download. Respect creator rights and Instagram's terms.
